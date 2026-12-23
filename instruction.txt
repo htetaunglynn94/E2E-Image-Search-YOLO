@@ -1,7 +1,14 @@
 # CPU
-conda create -n yolo_image_search python=3.11 -y
-conda activate yolo_image_search
+python3.11 -m venv yolo_venv
+soure yolo_venv/bin/activate
+# PyTorch installation for AMD Radeon 840M / 860M integrated GPU
+python -m pip install \
+    --index-url https://stable.repo.amd.com/rocm/whl-next/ \
+    "torch[device-gfx1152]==2.15.0+rocm10.2.0" \
+    "torchvision[device-gfx1152]==0.29.2+rocm10.2.0" \
+    "torchaudio==2.11.1+rocm10.2.0"
 pip install -r requirements.txt
+
 
 # GPU
 conda create -n yolo_image_search_gpu python=3.11 -y

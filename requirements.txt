@@ -1,9 +1,9 @@
 ultralytics
 streamlit
 opencv-python
-pyyaml
 torch
 torchvision
+pyyaml
 pillow
 pandas
 numpy
