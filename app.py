@@ -2,6 +2,8 @@ import streamlit as st
 import sys
 import time
 from pathlib import Path
+from src.inference import YOLOv11Inference
+from src.utils import save_metadata
 
 # streamlit run app.py
 # The above code runs the application in port: 8501 (default)
@@ -13,7 +15,10 @@ sys.path.append(str(Path(__file__).parent))
 
 # Create session state for Streamlit Web
 def init_session_state():
-    session_state = {"img_dir": "path"}
+    session_state = {
+        "metadata": None,
+    }
+
 
     for key, val in session_state.items():
         if key not in st.session_state:
@@ -43,8 +48,12 @@ if main_options == "Process new images":
             if imgs_path:
                 try:
                     with st.spinner("Running object detection..."):
-                        time.sleep(3) # test for spinner
-                        st.success("Processed images!")
+                        inference = YOLOv11Inference(model_path, device='cuda')
+                        metadata = inference.process_directory(imgs_path)
+                        metadata_path = save_metadata(metadata, imgs_path)
+                        st.success(f"Processed {len(metadata)} images. Metadata saved to:")
+                        st.code(str(metadata_path)) # show directory that can be copied
+                        st.session_state.metadata = metadata
 
                 except Exception as e:
                     st.error(f"Error during inference: {str(e)}.")
