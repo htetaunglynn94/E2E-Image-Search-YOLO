@@ -19,38 +19,64 @@ class YOLOv11Inference:
 
     def process_image(self, img_path):
         results = self.model.predict(
-            source=img_path,
-            conf=self.conf_threshold,
-            device=self.device)
+            source=img_path, # input image path
+            conf=self.conf_threshold, # confidence threshold
+            device=self.device) # specify processing device
 
-        # Process result
-        detections = []
+        # A dictionary that stores the total number of detected objects for each class.
         class_counts = {}
+        # Example: {'class': 'person', 'confidence':0.3, 'bbox':[10, 20, 100, 200], 'count':1}
+        
+        # A list that stores detailed information about each detected object.
+        detections = []
+        # Example:
+        # [{'class': 'person', 'confidence':0.3, 'bbox':[10, 20, 100, 200], 'count':1},
+        #  {'class': 'banana', 'confidence':0.3, 'bbox':[50, 31, 120, 225], 'count':1}]
 
         # Each result represents the detection results for one input image
         for result in result:
+
             # Each box represents one detected object
             for box in result.boxes: 
-                cls = result.names[int(box.cls)]
-                conf = float(box.conf)
-                bbox = box.xyxy[0].tolist()
+
+                # Extract detected object informations
+                cls = result.names[int(box.cls)] # extract class name
+                conf = float(box.conf) # extract confidence score
+                bbox = box.xyxy[0].tolist() # extract bounding-box coordinates
+
+                # Store detection information into the dictionary
                 detections.append({
-                    'class': cls,
-                    'confidence': conf,
-                    'bbox': bbox,
+                    'class': cls, # append class name
+                    'confidence': conf, # append confidence score
+                    'bbox': bbox, # append bounding-box coordinates
                     'count': 1 # later will be updated
                 })
                 
                 # Find the key in 'cls', if not existed yet, 0 and add 1.
                 class_counts[cls] = class_counts.get(cls, 0) + 1 
+                # Example:
+                # If class_counts.get("person", 0) -> class_counts = {'person':1}
+                # 2nd time -> class_counts = {'person':2}
+                
         # NOTE: 
         # int(box.cls) → Returns the class ID of the detected object as integer.
         # result.names → A dictionary mapping class IDs to their corresponding class names.
         # box.conf → Returns the model's confidence score for the detected object.
         # box.xyxy → Retrieves the bounding box coordinates putting into a list
+
         for detection in detections:
             detection['count'] = class_counts[detection['class']]
-            
+            # Example: 
+            # detections = ['class': 'person', 'confidence':0.3, 'bbox':[50, 31, 120, 225], 'count':2}]
+        
+        # Return metadata
+        return {
+            'imge_path': str(img_path),
+            'detection': detection,
+            'total_objects': len(detection),
+            'unique_class': list(class_counts.keys()), # ['person','banana',...]
+            'class_counts': class_counts # {'person':2, 'banana':1, ...}
+        }
 
     def process_directory(self, directory):
         metadata = []
@@ -64,9 +90,29 @@ class YOLOv11Inference:
         for img_path in img_paths:
             try:
                 metadata.extend(self.process_image(img_path))
+            def process_directory(self, directory):
+        metadata = []
+        patterns = [f"*{ext}" for ext in self.extensions]
+        img_paths = []
+        for pattern in patterns:
+            # Converts the directory path into a Path object.
+            # Searches the specified directory for files matching the given pattern.
+            img_paths.extend(Path(directory).glob(pattern))
+
+        for img_path in img_paths:
+            try:
+                metadata.extend(self.process_image(img_path))
+            
 
             except Exception as e:
                 print(f"Error during processing {img_path}: {str(e)}")
                 # Other images are remaining, operation won't break
                 continue
+
+            except Exception as e:
+                print(f"Error during processing {img_path}: {str(e)}")
+                # Other images are remaining, operation won't break
+                continue
+
+        return metadata
             
