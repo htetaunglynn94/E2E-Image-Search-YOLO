@@ -24,7 +24,7 @@ class YOLOv11Inference:
             device=self.device)
 
         # Process result
-        detection = []
+        detections = []
         class_counts = {}
 
         # Each result represents the detection results for one input image
@@ -34,7 +34,7 @@ class YOLOv11Inference:
                 cls = result.names[int(box.cls)]
                 conf = float(box.conf)
                 bbox = box.xyxy[0].tolist()
-                detection.append({
+                detections.append({
                     'class': cls,
                     'confidence': conf,
                     'bbox': bbox,
@@ -42,13 +42,15 @@ class YOLOv11Inference:
                 })
                 
                 # Find the key in 'cls', if not existed yet, 0 and add 1.
-                class_counts.get(cls, 0) + 1 
+                class_counts[cls] = class_counts.get(cls, 0) + 1 
         # NOTE: 
         # int(box.cls) → Returns the class ID of the detected object as integer.
         # result.names → A dictionary mapping class IDs to their corresponding class names.
         # box.conf → Returns the model's confidence score for the detected object.
         # box.xyxy → Retrieves the bounding box coordinates putting into a list
-        
+        for detection in detections:
+            detection['count'] = class_counts[detection['class']]
+            
 
     def process_directory(self, directory):
         metadata = []
