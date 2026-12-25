@@ -34,7 +34,7 @@ class YOLOv11Inference:
         #  {'class': 'banana', 'confidence':0.3, 'bbox':[50, 31, 120, 225], 'count':1}]
 
         # Each result represents the detection results for one input image
-        for result in result:
+        for result in results:
 
             # Each box represents one detected object
             for box in result.boxes: 
@@ -64,17 +64,17 @@ class YOLOv11Inference:
         # box.conf → Returns the model's confidence score for the detected object.
         # box.xyxy → Retrieves the bounding box coordinates putting into a list
 
-        for detection in detections:
-            detection['count'] = class_counts[detection['class']]
+        for detect in detections:
+            detect['count'] = class_counts[detect['class']]
             # Example: 
-            # detections = ['class': 'person', 'confidence':0.3, 'bbox':[50, 31, 120, 225], 'count':2}]
+            # detections = [{'class': 'person', 'confidence':0.3, 'bbox':[50, 31, 120, 225], 'count':2}]
         
         # Return metadata
         return {
-            'imge_path': str(img_path),
-            'detection': detection,
-            'total_objects': len(detection),
-            'unique_class': list(class_counts.keys()), # ['person','banana',...]
+            'image_path': str(img_path),
+            'detections': detections,
+            'total_objects': len(detections),
+            'unique_classes': list(class_counts.keys()), # ['person','banana',...]
             'class_counts': class_counts # {'person':2, 'banana':1, ...}
         }
 
@@ -89,19 +89,7 @@ class YOLOv11Inference:
 
         for img_path in img_paths:
             try:
-                metadata.extend(self.process_image(img_path))
-            def process_directory(self, directory):
-        metadata = []
-        patterns = [f"*{ext}" for ext in self.extensions]
-        img_paths = []
-        for pattern in patterns:
-            # Converts the directory path into a Path object.
-            # Searches the specified directory for files matching the given pattern.
-            img_paths.extend(Path(directory).glob(pattern))
-
-        for img_path in img_paths:
-            try:
-                metadata.extend(self.process_image(img_path))
+                metadata.append(self.process_image(img_path))
             
 
             except Exception as e:

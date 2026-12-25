@@ -3,7 +3,7 @@ import sys
 import time
 from pathlib import Path
 from src.inference import YOLOv11Inference
-from src.utils import save_metadata
+from src.utils import save_metadata, load_metadata, get_unique_classes_counts
 
 # streamlit run app.py
 # The above code runs the application in port: 8501 (default)
@@ -17,8 +17,9 @@ sys.path.append(str(Path(__file__).parent))
 def init_session_state():
     session_state = {
         "metadata": None,
+        "unique_classes": [],
+        "count_opions": {}
     }
-
 
     for key, val in session_state.items():
         if key not in st.session_state:
@@ -53,7 +54,9 @@ if main_options == "Process new images":
                         metadata_path = save_metadata(metadata, imgs_path)
                         st.success(f"Processed {len(metadata)} images. Metadata saved to:")
                         st.code(str(metadata_path)) # show directory that can be copied
-                        st.session_state.metadata = metadata
+                        st.session_state.metadata = metadata # session_state['metadata'] = metadata
+                        # Store unique_classes and count_options in session_state elements
+                        st.session_state.unique_classes, st.session_state.count_options =  get_unique_classes_counts(metadata)
 
                 except Exception as e:
                     st.error(f"Error during inference: {str(e)}.")
@@ -67,8 +70,11 @@ else:
             if metadata_path:
                 try:
                     with st.spinner("Loading metadata..."):
-                        time.sleep(3) # test for spinner
-                        st.success("Successfully, loaded metadata!")
+                        metadata = load_metadata(metadata_path)
+                        st.session_state.metadata = metadata # session_state['metadata'] = metadata
+                        # Store unique_classes and count_options in session_state elements
+                        st.session_state.unique_classes, st.session_state.count_options =  get_unique_classes_counts(metadata)
+                        st.success(f"Successfully, loaded metadata included {len(metadata)} images.")
 
                 except Exception as e:
                     st.error(f"Error loading metadata: {str(e)}.")
