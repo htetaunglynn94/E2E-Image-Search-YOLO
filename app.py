@@ -18,7 +18,12 @@ def init_session_state():
     session_state = {
         "metadata": None,
         "unique_classes": [],
-        "count_opions": {}
+        "count_opions": {},
+        "search_params": {
+            "search_mode": "Any of selected classes (OR)",
+            "selected_classes": [],
+            "thresholds": {}
+        }
     }
 
     for key, val in session_state.items():
@@ -49,7 +54,7 @@ if main_options == "Process new images":
             if imgs_path:
                 try:
                     with st.spinner("Running object detection..."):
-                        inference = YOLOv11Inference(model_path, device='cuda')
+                        inference = YOLOv11Inference(model_path)
                         metadata = inference.process_directory(imgs_path)
                         metadata_path = save_metadata(metadata, imgs_path)
                         st.success(f"Processed {len(metadata)} images. Metadata saved to:")
@@ -81,3 +86,57 @@ else:
 
             else:
                 st.warning(f"Please enter a metadata file path.")
+
+# Search functionality
+if st.session_state.metadata:
+    st.header("**🔍︎Search Engine**")
+
+# {
+#         "metadata": None,
+#         "unique_classes": [],
+#         "count_opions": {},
+#         "search_params": {
+#             "search_mode": "Any of selected classes (OR)",
+#             "selected_classes": [],
+#             "thresholds": {}
+#         }
+
+    with st.container():
+        st.session_state.search_params["search_mode"] = st.radio(
+            label="**Search mode:**",
+            options=("Any of selected classes (OR)", "All selected classes (AND)"),
+            horizontal=True)
+        st.session_state.search_params["selected_classes"] = st.multiselect(
+            label="**Classes to search for:**",
+            options=st.session_state.unique_classes)
+
+        if st.session_state.search_params["selected_classes"]:
+            st.subheader("**Count Thresholds (optional)**")
+            cols = st.columns(len(st.session_state.search_params["selected_classes"]))
+            for i, cls in enumerate(st.session_state.search_params["selected_classes"]):
+                with cols[i]:
+                    st.session_state.search_params["thresholds"][cls] = st.selectbox(
+                        label=f"Max count for {cls}:",
+                        options=["None"] + st.session_state.count_options[cls],
+                        )
+
+        if st.button(label="Search images", type="primary"):
+            
+            search_params = st.session_state.search_params # apple & backpack
+            for item in st.session_state.metadata:
+               matches = False
+               class_matches = {} 
+               for cls in search_params["selected_classes"]:
+                    class_detections = [d for d in item["detections"] if d["class"] == cls]
+                    class_counts = len(class_detections) # 2 detections (apple & backpack)
+                    class_matches[cls] = False # default to False
+                    threshold = search_params["thresholds"].get(cls, "None")
+                    
+                    if threshold == "None":
+                        class_matches[cls] = (class_counts >= 1) # assign all values to True
+                    else:
+                        class_matches[cls] = (class_counts >= 1 and class_counts <= int(threshold))
+
+
+
+

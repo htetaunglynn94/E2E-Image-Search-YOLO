@@ -49,10 +49,11 @@ metadata = [
 ]
 
 # data_path = save_metadata(metadata, "test_data")
-data_path = "processed/test_data/metadata.json"
-data = load_metadata(data_path)
-unique_class, count_options = get_unique_classes_counts(data)
-print(unique_class)
-print(count_options)
+# data_path = "data/processed/coco-val-2017-500/metadata.json"
+# data = load_metadata(data_path)
+# unique_class, count_options = get_unique_classes_counts(data)
+
+for item in data:
+    print(item.keys())
 
 
