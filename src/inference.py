@@ -89,7 +89,7 @@ class YOLOv11Inference:
 
         for img_path in img_paths:
             try:
-                metadata.append(self.process_image(img_path))
+                metadata.append(self.process_image(img_path)) # predict and append data
             
 
             except Exception as e:

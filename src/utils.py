@@ -53,7 +53,9 @@ def get_unique_classes_counts(metadata):
             if cls['class'] not in count_options:
                 count_options[cls['class']] = set() # create empty set
 
+            # Add new count to a set()
             count_options[cls['class']].add(cls['count']) # add all counts by itself
+
 
     
     unique_classes = sorted(unique_classes) # Sort values in set
