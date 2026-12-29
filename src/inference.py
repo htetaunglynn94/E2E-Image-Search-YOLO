@@ -103,4 +103,10 @@ class YOLOv11Inference:
                 continue
 
         return metadata
-            
+
+    def process_uploaded_imgs(self, uploaded_img):
+        img = Image.open(uploaded_img).convert('RGB')
+        results = self.model.predict(
+            source=img,
+            conf=self.conf_threshold,
+            device=self.device)

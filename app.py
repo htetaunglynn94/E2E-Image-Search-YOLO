@@ -63,12 +63,13 @@ main_options = st.radio(label="**Choose an option:**",
                        options=("Process new images", "Load existing metadata"),
                        horizontal=True)
 
+img_file_types = ["jpg", "jpeg", "png"]
 if main_options == "Process new images":
     # Create an expander window
     with st.expander(label="**Process New Images**", expanded=True):
         col1, col2 = st.columns(2) # create 2 columns first
         with col1:
-            imgs_path = st.text_input(label="**Image directory path:**", placeholder="path/to/images")
+            imgs_path = st.file_uploader("**Upload images:**", type=img_file_types, accept_multiple_files=True)
         with col2:
             model_path = st.text_input(label="**Model weights path:**", value="yolo11m.pt")
 
@@ -303,5 +304,5 @@ if st.session_state.metadata:
                 mime="application/json" # Multipurpose Internet Mail Extensions.
             )
 
-    else:
-        st.info("No matching images found.")
+    # else:
+    #     st.info("No matching images found.")
