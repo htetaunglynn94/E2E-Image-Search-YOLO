@@ -7,6 +7,7 @@ from src.utils import save_metadata, load_metadata, get_unique_classes_counts
 from pathlib import Path
 import json
 import torch
+from src.get_paths import load_paths
 
 # Sample metadata
 sample_metadata = [
@@ -78,15 +79,15 @@ sample_metadata = [
 # data_path = save_metadata(metadata, "test_data")
 # data_path = "data/processed/coco-val-2017-500/metadata.json"
 # data = load_metadata(data_path)
-unique_class, count_options = get_unique_classes_counts(sample_metadata)
+# unique_class, count_options = get_unique_classes_counts(sample_metadata)
 
 
 # Device test
 # device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 # print(device)
 
+config = load_paths()
+raw_path = Path(config["metadata_path"])
+processed_path = raw_path.parent.parent / "metadata" 
+processed_path.mkdir(parents=True, exist_ok=True)
 
-path = "data/default/raw/coco-val-2017-500"
-root = Path(path)
-root = root.parent.parent / "metadata" 
-print(root)

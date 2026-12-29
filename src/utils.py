@@ -1,13 +1,14 @@
 import json
 from pathlib import Path
 from src.get_paths import load_paths
+import streamlit as st
 
 
 def ensure_processed_dir(raw_path):
     config = load_paths()
-    raw_path = Path(load_paths["paths"]["metadata"])
-    processed_path = raw_path.parent.parent / "metadata"
-    # Example:
+    raw_path = Path(config["metadata_path"])
+    processed_path = raw_path.parent.parent / "metadata" 
+    # Example:st
     # processed_path = src/default/{raw_path}
     processed_path.mkdir(parents=True, exist_ok=True) # create the above directory
     return processed_path
@@ -19,6 +20,19 @@ def save_metadata(metadata, raw_path):
     output_path = processed_path / "metadata.json" 
     with open(output_path, 'w') as f:
         json.dump(metadata, f)
+
+    return output_path
+
+def save_metadata1(metadata):
+    # Create processed directory
+    processed_path = Path("data/processed")
+    processed_path.mkdir(parents=True, exist_ok=True)
+
+    # Save metadata as JSON
+    output_path = processed_path / "metadata.json"
+
+    with open(output_path, "w") as f:
+        json.dump(metadata, f, indent=4)
 
     return output_path
 
@@ -69,6 +83,7 @@ def get_unique_classes_counts(metadata):
         
 
     return unique_classes, count_options
+
                 
 
        

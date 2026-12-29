@@ -104,9 +104,51 @@ class YOLOv11Inference:
 
         return metadata
 
-    def process_uploaded_imgs(self, uploaded_img):
-        img = Image.open(uploaded_img).convert('RGB')
-        results = self.model.predict(
-            source=img,
-            conf=self.conf_threshold,
-            device=self.device)
+    def process_uploaded_imgs(self, uploaded_imgs):
+        metadata = []
+
+        for uploaded_img in uploaded_imgs:
+            try:
+                img = Image.open(uploaded_img).convert('RGB')
+
+                results = self.model.predict(
+                    source=img,
+                    conf=self.conf_threshold,
+                    device=self.device
+                )
+
+                class_counts = {}
+                detections = []
+
+                for result in results:
+                    for box in result.boxes:
+
+                        cls = result.names[int(box.cls)]
+                        conf = float(box.conf)
+                        bbox = box.xyxy[0].tolist()
+
+                        detections.append({
+                            'class': cls,
+                            'confidence': conf,
+                            'bbox': bbox,
+                            'count': 1
+                        })
+
+                        class_counts[cls] = class_counts.get(cls, 0) + 1
+
+                for detect in detections:
+                    detect['count'] = class_counts[detect['class']]
+
+                metadata.append({
+                    'image_name': uploaded_img.name,
+                    'detections': detections,
+                    'total_objects': len(detections),
+                    'unique_classes': list(class_counts.keys()),
+                    'class_counts': class_counts
+                })
+
+            except Exception as e:
+                print(f"Error processing {uploaded_img.name}: {str(e)}")
+                continue
+
+        return metadata

@@ -8,3 +8,4 @@ data:
 paths:
   images: data/default/raw/coco-val-2017-500
   metadata: data/default/metadata/metadata.json
+  metadata1: data/processed/metadata.json

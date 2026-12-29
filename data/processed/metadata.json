@@ -1,0 +1,78 @@
+[
+    {
+        "image_name": "amphibian.jpeg",
+        "detections": [],
+        "total_objects": 0,
+        "unique_classes": [],
+        "class_counts": {}
+    },
+    {
+        "image_name": "animal.jpeg",
+        "detections": [
+            {
+                "class": "zebra",
+                "confidence": 0.9479876160621643,
+                "bbox": [
+                    65.7720718383789,
+                    42.62001419067383,
+                    474.6830749511719,
+                    497.0856628417969
+                ],
+                "count": 1
+            }
+        ],
+        "total_objects": 1,
+        "unique_classes": [
+            "zebra"
+        ],
+        "class_counts": {
+            "zebra": 1
+        }
+    },
+    {
+        "image_name": "snake1.jpg",
+        "detections": [
+            {
+                "class": "person",
+                "confidence": 0.884367048740387,
+                "bbox": [
+                    22.69115447998047,
+                    19.13056755065918,
+                    228.47714233398438,
+                    168.50930786132812
+                ],
+                "count": 1
+            }
+        ],
+        "total_objects": 1,
+        "unique_classes": [
+            "person"
+        ],
+        "class_counts": {
+            "person": 1
+        }
+    },
+    {
+        "image_name": "snake.jpg",
+        "detections": [
+            {
+                "class": "bird",
+                "confidence": 0.36775487661361694,
+                "bbox": [
+                    0.0,
+                    0.31113681197166443,
+                    579.1714477539062,
+                    482.2543029785156
+                ],
+                "count": 1
+            }
+        ],
+        "total_objects": 1,
+        "unique_classes": [
+            "bird"
+        ],
+        "class_counts": {
+            "bird": 1
+        }
+    }
+]

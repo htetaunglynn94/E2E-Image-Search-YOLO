@@ -8,7 +8,7 @@ from PIL import Image, ImageDraw, ImageFont
 import base64
 from pathlib import Path
 from src.inference import YOLOv11Inference
-from src.utils import save_metadata, load_metadata, get_unique_classes_counts
+from src.utils import save_metadata, load_metadata, get_unique_classes_counts, save_metadata1
 from src.get_paths import load_paths, load_extensions
 
 # streamlit run app.py
@@ -41,6 +41,7 @@ def init_session_state():
         "unique_classes": [],
         "count_options": {},
         "search_results": [],
+        "show_results": False,
         "search_params": {
             "search_mode": "Any of selected classes (OR)",
             "selected_classes": [],
@@ -70,19 +71,18 @@ if main_options == "Process new images":
     with st.expander(label="**Process New Images**", expanded=True):
         col1, col2 = st.columns(2) # create 2 columns first
         with col1:
-            pass
-            # imgs_path = st.file_uploader("**Upload images:**", type=img_file_types, accept_multiple_files=True)
+            imgs_list = st.file_uploader("**Upload images:**", type=img_file_types, accept_multiple_files=True)
         with col2:
             model_path = st.text_input(label="**Model weights path:**", value="yolo11m.pt")
 
         if st.button("Start Inference"):
-            imgs_path = "data/default/raw/coco-val-2017-500"
-            if imgs_path:
+            imgs_list
+            if imgs_list:
                 try:
                     with st.spinner("Running object detection..."):
                         inference = YOLOv11Inference(model_path)
-                        metadata = inference.process_directory(imgs_path)
-                        metadata_path = save_metadata(metadata, imgs_path)
+                        metadata = inference.process_uploaded_imgs(imgs_list)
+                        metadata_path = save_metadata1(metadata)
                         st.success(f"Processed {len(metadata)} images. Metadata saved to:")
                         st.code(str(metadata_path)) # show directory that can be copied
                         st.session_state.metadata = metadata # session_state['metadata'] = metadata
@@ -96,9 +96,9 @@ if main_options == "Process new images":
                 st.warning(f"Please enter an image directory path.")
 
 else:
-    with st.expander(label="**Load Existing Metadata**", expanded=True):
-        metadata_path = load_paths()["metadata_path"]
-        with st.spinner("Loading metadata..."):
+    with st.expander(label="**Load Metadata**", expanded=True):
+        if st.button("Load Default Metadata"):
+            metadata_path = load_paths()["default_metadata_path"]
             if metadata_path:
                 try:
                     with st.spinner("Loading metadata..."):
@@ -111,14 +111,26 @@ else:
                 except Exception as e:
                     st.error(f"Error loading metadata: {str(e)}.")
 
-            else:
-                st.warning(f"Please enter a metadata file path.")
-              
+
+        if st.button("Load Procesed Metadata"):
+            metadata_path = load_paths()["processed_metadata_path"]
+            if metadata_path:
+                try:
+                    with st.spinner("Loading metadata..."):
+                        metadata = load_metadata(metadata_path)
+                        st.session_state.metadata = metadata # session_state['metadata'] = metadata
+                        # Store unique_classes and count_options in session_state elements
+                        st.session_state.unique_classes, st.session_state.count_options = get_unique_classes_counts(metadata)
+                        st.success(f"Successfully, loaded metadata included {len(metadata)} images.")
+
+                except Exception as e:
+                    st.error(f"Error loading metadata: {str(e)}.")
+    
 
 search_params = st.session_state.search_params
 
 # Search functionality
-if st.session_state.metadata:
+if main_options == "Load existing metadata" and st.session_state.metadata:
     st.header("**🔍︎ Search Engine**")
 
     with st.container():
@@ -179,134 +191,138 @@ if st.session_state.metadata:
                         # If matches have value, append the current item
                         results.append(item)
 
+                # Save search results
                 st.session_state.search_results = results
+
+                # Enable results display
+                st.session_state.show_results = True
 
 
     # Display results
     # IMPORTANT: This section must remain outside the Search images button condition.
 
-    results = st.session_state.search_results
     # search_params = st.session_state.search_params
 
-    if results:
+    if st.session_state.show_results:
+        results = st.session_state.search_results
+        if not results:
+             st.info("No matching images found.")
+        else:
+            st.subheader(f"🖼️ Results: {len(results)} matching images")
 
-        st.subheader(f"🖼️ Results: {len(results)} matching images")
+            # Display control
+            with st.expander(label="**Display Options**", expanded=True):
+                cols = st.columns(3)
 
-        # Display control
-        with st.expander(label="**Display Options**", expanded=True):
-            cols = st.columns(3)
+                # Check box for bounding boxes
+                with cols[0]:
+                    st.checkbox(
+                        label="Show bounding boxes",
+                        key="show_boxes",
+                        value=st.session_state.show_boxes
+                    )
 
-            # Check box for bounding boxes
-            with cols[0]:
-                st.checkbox(
-                    label="Show bounding boxes",
-                    key="show_boxes",
-                    value=st.session_state.show_boxes
-                )
+                # Slider to adjust grid columns
+                with cols[1]:
+                    st.slider(
+                        label="Grid columns",
+                        min_value=1,
+                        max_value=6,
+                        key="grid_columns",
+                        value=st.session_state.grid_columns
+                    )
 
-            # Slider to adjust grid columns
-            with cols[1]:
-                st.slider(
-                    label="Grid columns",
-                    min_value=1,
-                    max_value=6,
-                    key="grid_columns",
-                    value=st.session_state.grid_columns
-                )
+                # Check box for highlight matching classes
+                with cols[2]:
+                    st.checkbox(
+                        label="Highlight matching classes only",
+                        key="highlight_matches",
+                        value=st.session_state.highlight_matches
+                    )
 
-            # Check box for highlight matching classes
-            with cols[2]:
-                st.checkbox(
-                    label="Highlight matching classes only",
-                    key="highlight_matches",
-                    value=st.session_state.highlight_matches
-                )
+            # Create the grid using streamlit columns
+            grid_cols = st.columns(st.session_state.grid_columns)
 
-        # Create the grid using streamlit columns
-        grid_cols = st.columns(st.session_state.grid_columns)
+            for i, result in enumerate(results):
+                with grid_cols[i % len(grid_cols)]:
+                    try:
+                        img = Image.open(result["image_path"]).convert("RGB")
+                        draw = ImageDraw.Draw(img)
 
-        for i, result in enumerate(results):
-            with grid_cols[i % len(grid_cols)]:
-                try:
-                    img = Image.open(result["image_path"]).convert("RGB")
-                    draw = ImageDraw.Draw(img)
+                        # Configure for font
+                        if st.session_state.show_boxes:
+                            try:
+                                font = ImageFont.truetype(font="arial.ttf", size=12)
+                            except:
+                                font = ImageFont.load_default()
 
-                    # Configure for font
-                    if st.session_state.show_boxes:
-                        try:
-                            font = ImageFont.truetype(font="arial.ttf", size=12)
-                        except:
-                            font = ImageFont.load_default()
+                            # Draw bounding boxes and labels for each detection
+                            for detect in result["detections"]:
+                                cls, bbox = detect['class'], detect['bbox']
 
-                        # Draw bounding boxes and labels for each detection
-                        for detect in result["detections"]:
-                            cls, bbox = detect['class'], detect['bbox']
+                                if cls in search_params["selected_classes"]:
+                                    color, thickness = "#504DF5", 3
+                                elif not st.session_state.highlight_matches:
+                                    color, thickness = "#5E6161", 1
+                                else:
+                                    continue
 
-                            if cls in search_params["selected_classes"]:
-                                color, thickness = "#504DF5", 3
-                            elif not st.session_state.highlight_matches:
-                                color, thickness = "#5E6161", 1
-                            else:
-                                continue
+                                # NOTE:
+                                # Draw puple bounding boxes for the selected classes.
+                                # Draw grey bounding boxes for non-selected classes when
+                                # highlight marching classes is disabled.
 
-                            # NOTE:
-                            # Draw puple bounding boxes for the selected classes.
-                            # Draw grey bounding boxes for non-selected classes when
-                            # highlight marching classes is disabled.
+                                # Draw bounding box
+                                draw.rectangle(xy=bbox, outline=color, width=thickness)
 
-                            # Draw bounding box
-                            draw.rectangle(xy=bbox, outline=color, width=thickness)
+                                if cls in search_params["selected_classes"] or not st.session_state.highlight_matches:
+                                    label = f"{cls} (conf:{detect['confidence']:.2f})"
+                                    # Calculate text size for the label -> (left, top, right, bottom)
+                                    txt_bbox = draw.textbbox(xy=(0,0), text=label, font=font)
+                                    txt_width = txt_bbox[2] - txt_bbox[0] # x2 - x1
+                                    txt_height = txt_bbox[3] - txt_bbox[1] # y2 - y1
 
-                            if cls in search_params["selected_classes"] or not st.session_state.highlight_matches:
-                                label = f"{cls} (conf:{detect['confidence']:.2f})"
-                                # Calculate text size for the label -> (left, top, right, bottom)
-                                txt_bbox = draw.textbbox(xy=(0,0), text=label, font=font)
-                                txt_width = txt_bbox[2] - txt_bbox[0] # x2 - x1
-                                txt_height = txt_bbox[3] - txt_bbox[1] # y2 - y1
+                                    # Draw text background
+                                    draw.rectangle(xy=[bbox[0], # x1
+                                                    bbox[1], # y1
+                                                    bbox[0] + txt_width + 4, # x2
+                                                    bbox[1] + txt_height + 8], # y2
+                                                    fill=color)
 
-                                # Draw text background
-                                draw.rectangle(xy=[bbox[0], # x1
-                                                bbox[1], # y1
-                                                bbox[0] + txt_width + 4, # x2
-                                                bbox[1] + txt_height + 8], # y2
-                                                fill=color)
+                                    # Draw text on the background
+                                    draw.text(xy=(bbox[0]+4, bbox[1]+2),
+                                                text=label,
+                                                fill='white',
+                                                font=font)
 
-                                # Draw text on the background
-                                draw.text(xy=(bbox[0]+4, bbox[1]+2),
-                                            text=label,
-                                            fill='white',
-                                            font=font)
+                        # Display class counts for the selected classes
+                        meta_items = [
+                            f"{k}: {v}"
+                            for k, v in result["class_counts"].items()
+                            if k in search_params["selected_classes"]
+                        ]
 
-                    # Display class counts for the selected classes
-                    meta_items = [
-                        f"{k}: {v}"
-                        for k, v in result["class_counts"].items()
-                        if k in search_params["selected_classes"]
-                    ]
-
-                    # Create display card (HTML elements)
-                    st.markdown(f"""
-                    <div class="image-card">
-                        <div class="image-container">
-                            <img src="data:image/png;base64,{img_to_base64(img)}">
+                        # Create display card (HTML elements)
+                        st.markdown(f"""
+                        <div class="image-card">
+                            <div class="image-container">
+                                <img src="data:image/png;base64,{img_to_base64(img)}">
+                            </div>
+                            <div class="meta-overlay">
+                                <strong>{Path(result['image_path']).name}</strong><br>
+                                {", ".join(meta_items) if meta_items else "No matches"}
+                            </div>
                         </div>
-                        <div class="meta-overlay">
-                            <strong>{Path(result['image_path']).name}</strong><br>
-                            {", ".join(meta_items) if meta_items else "No matches"}
-                        </div>
-                    </div>
-                    """, unsafe_allow_html=True)
+                        """, unsafe_allow_html=True)
 
-                except Exception as e:
-                    st.error(f"Error displaying {result['image_path']}: {str(e)}")
+                    except Exception as e:
+                        st.error(f"Error displaying {result['image_path']}: {str(e)}")
 
-        with st.expander("Export Options"):
-            st.download_button(
-                label="Download Results (JSON)",
-                data=json.dumps(results, indent=2), # json with 2 identation spaces
-                file_name="search_results.json",
-                mime="application/json" # Multipurpose Internet Mail Extensions.
-            )
+            with st.expander("Export Options"):
+                st.download_button(
+                    label="Download Results (JSON)",
+                    data=json.dumps(results, indent=2), # json with 2 identation spaces
+                    file_name="search_results.json",
+                    mime="application/json" # Multipurpose Internet Mail Extensions.
+                )
 
-    # else:
-    #     st.info("No matching images found.")
