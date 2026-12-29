@@ -1,12 +1,14 @@
 import json
 from pathlib import Path
+from src.get_paths import load_paths
 
 
 def ensure_processed_dir(raw_path):
-    raw_path = Path(raw_path)
-    processed_path = raw_path.parent.parent / "processed" / raw_path.name 
+    config = load_paths()
+    raw_path = Path(load_paths["paths"]["metadata"])
+    processed_path = raw_path.parent.parent / "metadata"
     # Example:
-    # processed_path = src/processed/{raw_path}
+    # processed_path = src/default/{raw_path}
     processed_path.mkdir(parents=True, exist_ok=True) # create the above directory
     return processed_path
 

@@ -85,3 +85,8 @@ unique_class, count_options = get_unique_classes_counts(sample_metadata)
 # device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 # print(device)
 
+
+path = "data/default/raw/coco-val-2017-500"
+root = Path(path)
+root = root.parent.parent / "metadata" 
+print(root)

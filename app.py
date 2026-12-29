@@ -9,6 +9,7 @@ import base64
 from pathlib import Path
 from src.inference import YOLOv11Inference
 from src.utils import save_metadata, load_metadata, get_unique_classes_counts
+from src.get_paths import load_paths, load_extensions
 
 # streamlit run app.py
 # The above code runs the application in port: 8501 (default)
@@ -63,17 +64,19 @@ main_options = st.radio(label="**Choose an option:**",
                        options=("Process new images", "Load existing metadata"),
                        horizontal=True)
 
-img_file_types = ["jpg", "jpeg", "png"]
+img_file_types = load_extensions()
 if main_options == "Process new images":
     # Create an expander window
     with st.expander(label="**Process New Images**", expanded=True):
         col1, col2 = st.columns(2) # create 2 columns first
         with col1:
-            imgs_path = st.file_uploader("**Upload images:**", type=img_file_types, accept_multiple_files=True)
+            pass
+            # imgs_path = st.file_uploader("**Upload images:**", type=img_file_types, accept_multiple_files=True)
         with col2:
             model_path = st.text_input(label="**Model weights path:**", value="yolo11m.pt")
 
         if st.button("Start Inference"):
+            imgs_path = "data/default/raw/coco-val-2017-500"
             if imgs_path:
                 try:
                     with st.spinner("Running object detection..."):
@@ -94,8 +97,8 @@ if main_options == "Process new images":
 
 else:
     with st.expander(label="**Load Existing Metadata**", expanded=True):
-        metadata_path = st.text_input(label="**Metadata file path:**", placeholder="path/to/metada.json")
-        if st.button("Load Metadata"):
+        metadata_path = load_paths()["metadata_path"]
+        with st.spinner("Loading metadata..."):
             if metadata_path:
                 try:
                     with st.spinner("Loading metadata..."):
@@ -110,6 +113,7 @@ else:
 
             else:
                 st.warning(f"Please enter a metadata file path.")
+              
 
 search_params = st.session_state.search_params
 

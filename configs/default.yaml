@@ -3,4 +3,8 @@ model:
   conf_threshold: 0.3
   
 data:
-  image_extension: [".jpg","jpeg","png"]
+  image_extensions: [".jpg","jpeg","png"]
+
+paths:
+  images: data/default/raw/coco-val-2017-500
+  metadata: data/default/metadata/metadata.json

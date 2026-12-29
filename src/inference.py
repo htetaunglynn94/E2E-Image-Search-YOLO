@@ -2,7 +2,7 @@ from ultralytics import YOLO
 from pathlib import Path
 from src.config import load_config
 import torch
-# from PIL import Image
+from PIL import Image
 # import numpy as np
 
 class YOLOv11Inference:
@@ -14,7 +14,7 @@ class YOLOv11Inference:
         # Load configurations from default.yaml file
         config = load_config()
         self.conf_threshold = config["model"]["conf_threshold"]
-        self.extensions = config["data"]["image_extension"]
+        self.extensions = config["data"]["image_extensions"]
         
 
     def process_image(self, img_path):
