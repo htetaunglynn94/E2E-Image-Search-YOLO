@@ -254,8 +254,7 @@ if main_options == "Load existing metadata" and st.session_state.metadata:
             for i, result in enumerate(results):
                 with grid_cols[i % len(grid_cols)]:
                     # try:
-                    # Get image name from metadata
-                    # img_name = result["image_name"]
+
 
                     # st.write("Metadata image name:", img_name)
                     # st.write("Uploaded image names:", list(st.session_state.uploaded_imgs.keys()))
