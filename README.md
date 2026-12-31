@@ -4,7 +4,7 @@ This project is an end-to-end Computer Vision application that uses **YOLO (You 
 
 The application demonstrates a practical computer vision workflow, including image input, object detection, detection metadata generation, metadata storage, class-based image retrieval, bounding-box visualization, and JSON export.
 
-🔗 [Live WebApp](https://e2e-img-search-yolo-created-by-hal.streamlit.app/)  
+🔗 [Live WebApp](https://e2e-image-search-yolo-by-hal.streamlit.app/)  
 🔗 [GitHub Repository](https://github.com/htetaunglynn94/E2E-Image-Search-YOLO/)  
 🔗 [Sample Images Dataset – Kaggle](https://www.kaggle.com/datasets/kkhandekar/object-detection-sample-images?resource=download)
 
