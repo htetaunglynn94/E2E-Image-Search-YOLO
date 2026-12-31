@@ -1,6 +1,5 @@
 ultralytics
 streamlit
-opencv-python-headless
 torch
 torchvision
 pyyaml
